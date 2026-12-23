@@ -1,0 +1,83 @@
+Config = {}
+
+Config.Job = 'mechanic'    -- job name in rsg-core Config.Jobs
+Config.Grade = 0           -- grade a new mechanic gets
+Config.OpenHiring = true   -- anyone may sign up at the workshop; false: only staff or a boss can give the job
+
+Config.DoorDistance = 3.0     -- metres from the workshop door
+Config.UseTarget = true       -- rsg-target at the door; without it a marker and the E key are used
+Config.Command = 'mechduty'   -- goes on duty at the workshop, off duty anywhere (false for none)
+Config.Blip = { sprite = 446, colour = 5, scale = 0.8 } -- workshop blip (false for none)
+
+Config.Vehicle = { model = 'utillitruck3', plate = 'MECH', fuel = 100 } -- plate: up to 4 letters, a number is added
+Config.VehicleCooldown = 60   -- seconds between two service vehicles for the same mechanic
+Config.StartCooldown = 30     -- seconds between going on duty twice
+
+-- Calls from players, made with the Mechanic app on the phone.
+Config.RequireItem = true     -- calling needs the phone item (not at the workshop itself)
+Config.Item = 'phone'
+Config.CallCommand = false    -- a command that opens the window as well, for example 'mechanic'
+Config.CarDistance = 15.0     -- metres between the customer and the car they call for
+Config.AcceptCommand = 'mechaccept'
+Config.AcceptKey = 'G'        -- default key, players can rebind it
+Config.DropCommand = 'mechcancel' -- hands a call back or drops the current job (false for none)
+Config.AnswerSeconds = 180    -- nobody took the call in this time: it closes
+Config.ArriveSeconds = 900    -- the mechanic did not start work in this time: the call opens again
+Config.CallCooldown = 30      -- seconds between two calls of the same customer
+
+-- What a customer pays, in dollars, before rsg-economy's service price and tax. The mechanic gets everything except the tax.
+Config.Price = {
+    min = 50,
+    full = 1500,              -- a car damaged to the maximum; less damage costs less
+    tyre = 40,                -- per burst tyre
+    callOut = 75,             -- added on the road, not at the workshop
+}
+Config.PayFrom = { 'cash', 'bank' } -- the first one that covers the whole price
+
+-- The work on a car.
+Config.StepSeconds = 8        -- one step (bonnet or a wheel)
+Config.SkillChecks = 2        -- checks in every step; a miss costs time, nothing else
+Config.MissSeconds = 2
+Config.MaxSteps = { road = 4, workshop = 2 } -- for a player's car
+Config.WorkDistance = 1.6     -- metres from the marker
+
+Config.PayTo = 'cash'         -- 'cash' or 'bank'
+
+-- Breakdowns on the road: between calls, while the mechanic drives the service vehicle.
+Config.Road = {
+    Enabled = true,
+    First = 20,               -- seconds after going on duty
+    Next = { 20, 45 },        -- seconds between two of them
+    Distance = { min = 300.0, max = 3500.0 },
+    Timeout = 900,            -- seconds to get there and finish
+    WheelChance = 60,         -- percent that a tyre has to be changed too
+    LeaveSeconds = 60,        -- the car is removed this long after the customer drives off
+    Pay = { base = 45, perKm = 12 }, -- rsg-economy's fare multiplier is applied on top
+}
+
+-- Cars at the workshop: repair on the lift, then drive to the owner.
+Config.Lift = {
+    Enabled = true,
+    Cooldown = 60,            -- seconds between two of them
+    Steps = 3,
+    Timeout = 1500,
+    Distance = { min = 800.0, max = 5000.0 },
+    DropRadius = 6.0,
+    Pay = { base = 60, perKm = 14, careful = 25 },
+    CarefulDamage = 20.0,     -- body health the car may lose on the way for the careful bonus
+    RideBackSeconds = 60,     -- the mechanic can be taken back to the workshop this long after the delivery (0 for never)
+}
+Config.CancelCooldown = 60    -- seconds without a new job after dropping one
+Config.MaxSpeed = 75.0        -- m/s; anything faster over the whole trip is refused and reported to rsg-anticheat
+
+-- Reputation for honest work (needs rsg-reputation; its daily limits apply). false for none.
+Config.Reputation = { track = 'citizen', call = 3, road = 2, lift = 3 }
+Config.SameCustomerMinutes = 15 -- the same customer gives reputation once in this time
+
+Config.PanelPosition = 'right' -- the on-screen panel: 'right', 'left', 'top-left' or 'top'
+
+-- Discord log (rsg-core webhook channel "mechanic").
+Config.LogHire = true
+Config.LogDuty = true     -- one entry when a mechanic goes off duty: jobs and earnings
+Config.LogRepair = true   -- one entry for every player's car repaired
+Config.LogJobs = false    -- one entry for every breakdown and workshop car

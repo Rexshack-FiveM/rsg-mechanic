@@ -1,0 +1,81 @@
+# rsg-mechanic documentation
+
+> **For FiveM for GTA V Enhanced only.**
+
+## Overview
+A mechanic on duty has one job at a time: a player's call, a breakdown on the road, or a workshop car. The server owns the calls and the cars it makes, sets the prices, times the work and moves the money. The clients show it, play the animations and carry out the repair on the car.
+
+## Requirements
+rsg-core 2.15.0 (job `mechanic`, Discord channel `mechanic`) and rsg-ipl with its Los Santos Tuners part on. Optional: rsg-phone 1.11.0, rsg-target, rsg-fuel, rsg-economy, rsg-reputation, rsg-inventory, rsg-anticheat.
+
+## Player calls
+- The window (phone app, `Config.CallCommand`, or `exports['rsg-mechanic']:Open()`) shows the car the customer sits in, or the nearest damaged one within `CarDistance` metres that nobody else is driving. Cars and motorcycles only. Undamaged and burnt out cars are refused.
+- The phone item is needed (`RequireItem`), except at the workshop.
+- A call needs at least one other mechanic on duty who is not down. It closes after `AnswerSeconds` without an answer, when the last mechanic leaves, or when the car is gone.
+- A mechanic who drops the call, goes down, goes off duty, or does not start work within `ArriveSeconds` puts it back to open.
+- The customer can cancel, except while the mechanic is doing a step.
+
+### Price
+`Price.full` x damage + `Price.tyre` x burst tyres, and at least `Price.min`. Damage is the missing engine, body and tank health together, from 0 to 1. `Price.callOut` is added on the road, not within `Workshop.radius` metres of the garage or inside. rsg-economy's service multiplier and sales tax are applied.
+The price is worked out again when the work begins, and the customer pays the lower of the two. The mechanic gets everything except the tax. Ledger reasons: `service:repair` (customer) and `job:mechanic` (mechanic).
+
+### Repair
+The bonnet, then each burst tyre, with at most `MaxSteps.road` or `MaxSteps.workshop` steps. After the last step the customer pays and the car is fully repaired. A customer who cannot pay by then is told, and the mechanic can do the last step again or drop the call.
+
+## Breakdowns
+While a mechanic drives the service vehicle with no job, a breakdown is assigned every `Road.Next` seconds. The spots come from the story mode towing script. The car appears once the mechanic is near. The driver stands next to it, and drives off after the repair. Pay: `Road.Pay.base` + `perKm`, times the fare multiplier. Taking a player's call drops a breakdown that was not started yet.
+
+## Workshop cars
+Taken inside, next to the lift. The car stands on the lift, or on the floor when the lift is taken. After `Lift.Steps` steps it can be driven out and brought to an owner between `Lift.Distance.min` and `max` metres away. Pay: base + per kilometre, plus `careful` when the car lost no more than `Lift.CarefulDamage` body health on the way.
+For `RideBackSeconds` after that the mechanic can be taken back to the workshop door.
+The lift is part of the interior and does not move; the game never raises a car on it either.
+
+## The workshop
+The inside is the game's auto shop at -1350, 160, -100, shared by everybody (no routing bucket). Mechanics on duty and customers with a call can go in, on foot at the door or by car at the garage. Everybody can always leave. Vehicles longer than `Workshop.maxLength` do not fit.
+rsg-ipl switches on three versions of the car lift at once. This resource keeps `entity_set_car_lift_default`.
+
+## Reputation
+Needs rsg-reputation. `Config.Reputation`: 3 points per player's car, 2 per breakdown, 3 per workshop car in the Citizen track, reason `job_mechanic`. The same customer counts once per `SameCustomerMinutes`. Set it to `false` for none.
+
+## Configuration
+`shared/config.lua`:
+| Option | Purpose |
+|---|---|
+| `Job`, `Grade`, `OpenHiring` | Job name in rsg-core, grade for new mechanics, and whether anyone may sign up |
+| `DoorDistance`, `UseTarget`, `Command`, `Blip` | The door, rsg-target, the duty command and the map icon |
+| `Vehicle`, `VehicleCooldown`, `StartCooldown` | The service vehicle, and seconds between two of them or between going on duty twice |
+| `RequireItem`, `Item`, `CallCommand`, `CarDistance`, `CallCooldown` | Calling a mechanic |
+| `AcceptCommand`, `AcceptKey`, `DropCommand` | Taking a call and dropping a job. Players can rebind the key |
+| `AnswerSeconds`, `ArriveSeconds` | When a call closes or opens again |
+| `Price`, `PayFrom`, `PayTo` | See above |
+| `StepSeconds`, `SkillChecks`, `MissSeconds`, `MaxSteps`, `WorkDistance` | The work on a car |
+| `Road`, `Lift`, `CancelCooldown`, `MaxSpeed` | Breakdowns and workshop cars |
+| `Reputation`, `SameCustomerMinutes`, `PanelPosition` | Reputation and the panel |
+| `LogHire`, `LogDuty`, `LogRepair`, `LogJobs` | Discord log switches |
+
+`shared/locations.lua`: the workshop, breakdown spots, owner addresses, cars and people.
+
+## Commands
+`/mechduty` goes on duty at the workshop and off duty anywhere. `/mechaccept` (key G) takes the oldest open call; it does nothing while a page such as the phone is open. `/mechcancel` drops the job; the next one comes after `CancelCooldown` seconds.
+Without rsg-target the E key at the door signs up, goes on duty, or enters the workshop. Another service vehicle can then only be had by going off and on duty.
+
+## Exports
+Client: `Open()`, `Close()`, `IsOnDuty()`. Server: `IsOnDuty(src)`, and `GetMechanics()` with the server ids of the mechanics who are available.
+
+## Database
+None. Nothing to import. Duty and calls are not kept after a logout or restart.
+
+## Security
+Job, duty, position, routing bucket, the car's speed and the time spent are checked on the server for every step. A customer only pays for a price they saw. A job is closed before it is paid, so it cannot be paid twice. Skill checks are for the player only: a miss makes the step longer, and nothing the client says about them changes the pay. Trips faster than `MaxSpeed` are refused and reported to rsg-anticheat (`mechanic_breakdown`, `mechanic_delivery`). Teleports ask rsg-anticheat for grace first.
+Damage is what the game of the car's owner reports, as everywhere in the game.
+
+## Notes
+- Check in game: the garage door marker and the bays outside, the place next to the lift, the car on the lift, where the mechanic stands at each wheel, the breakdown spots and the owner addresses.
+- Languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro.
+
+## Discord log
+Uses the shared webhook system of rsg-core, channel `mechanic`. Set `set rsg_webhook_mechanic "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
+Events: `hire`, `duty`, `repair`, `job` (`Config.LogHire`, `LogDuty`, `LogRepair`, `LogJobs`). Use `/webhooktest mechanic` to check it.
+
+## Support
+https://buymeacoffee.com/rexshack · https://rexshack.tebex.store
