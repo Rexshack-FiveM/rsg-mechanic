@@ -63,6 +63,7 @@ end
 local function addReputation(src, kind)
     local rep = Config.Reputation
     local points = rep and rep[kind] or 0
+    Employment.Work(src, Config.Job, points) -- counts for the weekly job report of rsg-jobcentre
     if points <= 0 or GetResourceState('rsg-reputation') ~= 'started' then return end
     CreateThread(function()
         local ok, err = pcall(function() exports['rsg-reputation']:Add(src, rep.track, points, 'job_mechanic') end)
@@ -408,6 +409,7 @@ guarded('hire', function(src)
     if not Config.OpenHiring then return fail('err_closed') end
     if core:IsDead(src) or not atDoor(src) then return fail('err_door') end
     if core:HasJob(src, Config.Job) then return fail('err_switch') end
+    if Employment.Apply(src, Config.Job) then return { ok = true } end -- rsg-jobcentre decides who gets the job
     if core:JobLimitReached(src, Config.Job) then return fail('err_limit') end
     if not core:SetJob(src, Config.Job, Config.Grade) then return fail('err_generic') end
     log(Config.LogHire, 'hire', { src = src, title = 'Hired as a mechanic', level = 'info' })

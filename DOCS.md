@@ -77,5 +77,8 @@ Damage is what the game of the car's owner reports, as everywhere in the game.
 Uses the shared webhook system of rsg-core, channel `mechanic`. Set `set rsg_webhook_mechanic "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Events: `hire`, `duty`, `repair`, `job` (`Config.LogHire`, `LogDuty`, `LogRepair`, `LogJobs`). Use `/webhooktest mechanic` to check it.
 
+## 1.1.0: job centre
+With rsg-jobcentre running, signing up sends an application, and finished work counts for the weekly job report. Without it everything works as before. Requires rsg-core 2.16.0.
+
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store
