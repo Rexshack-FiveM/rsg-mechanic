@@ -31,6 +31,8 @@ local function point(veh, step)
     return GetOffsetFromEntityInWorldCoords(veh, x, at.y, at.z), GetOffsetFromEntityInWorldCoords(veh, at.x, at.y, at.z)
 end
 
+M.point = point -- for client/ai.lua
+
 local function rect(x, y, w, h, r, g, b, a) DrawRect(x, y, w, h, r, g, b, a) end
 
 -- A marker runs over a bar; E has to be pressed while it is on the light part. Returns true for a hit, false for a miss, nil when stopped.

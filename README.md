@@ -11,7 +11,7 @@ A mechanic job. Players call a mechanic from their phone and pay for the repair.
 
 Driving to the workshop in Strawberry saves the call-out fee. Call from there and drive in through the garage door.
 
-There is no AI mechanic: with nobody on duty you can still repair at rsg-customs or the dealership.
+With no mechanic on duty, the **breakdown service** (an AI mechanic) comes instead: call in the same way, wait near your car, and it is repaired where it stands for the same price. This works for every car and motorcycle, also police cars and other job vehicles. Settings: `Config.Ai`.
 
 ## For mechanics
 1. Go to the **workshop** in Strawberry and sign up at the door. This makes mechanic your working job; switch between jobs with `/jobs`.
@@ -35,10 +35,13 @@ See DOCS.md for details.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `mechanic`. Set `set rsg_webhook_mechanic "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Logged: new mechanics (`Config.LogHire`), going off duty with jobs and earnings (`Config.LogDuty`), every player's car repaired (`Config.LogRepair`) and, off by default, breakdowns and workshop cars (`Config.LogJobs`).
+Logged: new mechanics (`Config.LogHire`), going off duty with jobs and earnings (`Config.LogDuty`), every player's car repaired (`Config.LogRepair`) or repaired by the AI mechanic (`Config.LogAi`) and, off by default, breakdowns and workshop cars (`Config.LogJobs`).
 
 ## 1.1.0: job centre
 With rsg-jobcentre running, signing up sends an application, and finished work counts for the weekly job report. Without it everything works as before. Requires rsg-core 2.16.0.
+
+## 1.2.0: AI mechanic
+A call without a mechanic on duty is answered by an AI mechanic, who drives to the car and repairs it on the spot. Replace the whole resource; `shared/config.lua` has a new part `Config.Ai`.
 
 ## Support
 - https://buymeacoffee.com/rexshack

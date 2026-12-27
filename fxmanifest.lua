@@ -2,11 +2,11 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-mechanic'
 author 'RexShack'
-version '1.1.1'
+version '1.2.0'
 repository 'https://github.com/Rexshack-FiveM/rsg-mechanic'
-description 'RSG mechanic job for FiveM for GTA V Enhanced: players call a mechanic by phone, and there are roadside breakdowns and workshop repairs in between'
+description 'RSG mechanic job for FiveM for GTA V Enhanced: players call a mechanic by phone, an AI mechanic comes when none is on duty, and there are roadside breakdowns and workshop repairs in between'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua', 'shared/locations.lua' }
-client_scripts { 'client/main.lua', 'client/work.lua', 'client/workshop.lua', 'client/app.lua' }
+client_scripts { 'client/main.lua', 'client/work.lua', 'client/ai.lua', 'client/workshop.lua', 'client/app.lua' }
 server_scripts { '@rsg-core/shared/economy.lua', '@rsg-core/shared/employment.lua', 'server/main.lua' }
 ui_page 'html/index.html'
 files { 'html/*', 'locales/*.json' }

@@ -155,9 +155,10 @@ function M.panel()
         d.foot = { { L('panel_done'), tostring(M.state.done) }, { L('panel_total'), '$' .. M.state.total } }
     elseif M.call then
         local c = M.call
-        d = { title = L('panel_customer_title'), rows = {}, status = L(c.working and 'call_working' or c.state == 'taken' and 'call_taken' or 'call_open') }
+        d = { title = L('panel_customer_title'), rows = {}, status = L(c.working and 'call_working' or c.state ~= 'open' and 'call_taken' or 'call_open') }
         if c.mechanic then d.rows[1] = { L('panel_mechanic'), c.mechanic } end
-        if c.dist and not c.working then d.rows[#d.rows + 1] = { L('panel_distance'), far(c.dist) } end
+        local dist = c.dist or M.aiDist
+        if dist and not c.working then d.rows[#d.rows + 1] = { L('panel_distance'), far(dist) } end
         d.rows[#d.rows + 1] = { L('panel_price'), '$' .. c.price }
     end
     if d then
@@ -188,6 +189,7 @@ end)
 
 RegisterNetEvent('rsg-mechanic:client:call', function(new)
     M.call = new
+    if not new or new.state ~= 'ai' then M.stopAi() end
     M.callChanged()
     M.panel()
 end)
@@ -231,7 +233,9 @@ local function hire() M.request('hire') end
 local function startDuty() M.request('start') end
 local function endDuty() M.request('stop') end
 local function newVehicle() M.request('vehicle') end
-local function mayEnter() return M.state ~= nil or M.call ~= nil end
+-- Mechanics on duty and their customers; the AI mechanic works where the car stands.
+function M.mayEnter() return M.state ~= nil or (M.call ~= nil and M.call.state ~= 'ai') end
+local mayEnter = M.mayEnter
 
 local function useTarget() return Config.UseTarget and GetResourceState('rsg-target') == 'started' end
 
@@ -276,7 +280,7 @@ CreateThread(function()
                 wait = 0
                 M.marker(1, W.door - vector3(0.0, 0.0, 1.0), 1.2)
                 if away < Config.DoorDistance then
-                    M.help(M.state and 'prompt_on_duty' or M.call and 'prompt_enter' or working() and 'prompt_start' or hired() and 'err_switch' or 'prompt_hire')
+                    M.help(M.state and 'prompt_on_duty' or mayEnter() and 'prompt_enter' or working() and 'prompt_start' or hired() and 'err_switch' or 'prompt_hire')
                     if IsControlJustPressed(0, 38) then
                         if mayEnter() then M.enter() elseif hired() then startDuty() else hire() end
                     end

@@ -121,5 +121,10 @@
   "err_car_far": "Je moet naast de auto staan.",
   "err_moving": "De auto moet stilstaan.",
   "err_ride": "Je bent te ver van de plek waar je de auto afgaf.",
-  "prompt_on_duty": "Druk op ~INPUT_CONTEXT~ om de garage binnen te gaan"
+  "prompt_on_duty": "Druk op ~INPUT_CONTEXT~ om de garage binnen te gaan",
+  "ai_name": "Pechhulp",
+  "ai_coming": "De pechhulp komt je auto repareren.",
+  "ai_failed": "De pechhulp kon je auto niet repareren. Je hebt niets betaald.",
+  "ai_left": "Je ging te ver bij je auto vandaan. De pechhulp is omgekeerd.",
+  "app_ai": "Er is geen monteur in dienst. De pechhulp komt."
 }

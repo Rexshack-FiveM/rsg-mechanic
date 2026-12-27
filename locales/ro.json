@@ -121,5 +121,10 @@
   "err_car_far": "Trebuie să stai lângă mașină.",
   "err_moving": "Mașina trebuie să stea pe loc.",
   "err_ride": "Ești prea departe de locul predării.",
-  "prompt_on_duty": "Apasă ~INPUT_CONTEXT~ pentru a intra în atelier"
+  "prompt_on_duty": "Apasă ~INPUT_CONTEXT~ pentru a intra în atelier",
+  "ai_name": "Asistență rutieră",
+  "ai_coming": "Asistența rutieră vine să-ți repare mașina.",
+  "ai_failed": "Asistența rutieră nu ți-a putut repara mașina. Nu ai plătit nimic.",
+  "ai_left": "Te-ai îndepărtat prea mult de mașină. Asistența rutieră s-a întors.",
+  "app_ai": "Niciun mecanic nu este în tură. Va veni asistența rutieră."
 }

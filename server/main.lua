@@ -118,10 +118,11 @@ local function damageOf(veh)
     return (miss(GetVehicleEngineHealth(veh)) + miss(GetVehicleBodyHealth(veh)) + miss(GetVehiclePetrolTankHealth(veh))) / 3000.0, burstTyres(veh)
 end
 
-local function priceOf(miss, tyres, workshop)
+-- ai: the price of the AI mechanic.
+local function priceOf(miss, tyres, workshop, ai)
     local P = Config.Price
     local base = math.max(P.min, P.full * miss + P.tyre * tyres) + (workshop and 0 or P.callOut)
-    return math.floor(Economy.Price('service', math.floor(base)))
+    return math.floor(Economy.Price('service', math.floor(base * (ai and Config.Ai.PriceFactor or 1.0))))
 end
 
 local function isJobCar(veh)
@@ -455,6 +456,8 @@ local function hasPhone(src)
     return ok and (count or 0) > 0
 end
 
+local function aiFor(src) return Config.Ai.Enabled and countFor(src) == 0 end
+
 local function offer(src)
     if not core:GetPlayerData(src) then return nil, 'err_generic' end
     if core:IsDead(src) then return nil, 'err_generic' end
@@ -462,10 +465,10 @@ local function offer(src)
     local veh, err = carFor(src)
     if not veh then return nil, err end
     local miss, tyres = damageOf(veh)
-    local workshop = atWorkshop(GetEntityCoords(veh))
+    local workshop, ai = atWorkshop(GetEntityCoords(veh)), aiFor(src)
     return { veh = veh, net = NetworkGetNetworkIdFromEntity(veh), model = GetEntityModel(veh), plate = GetVehicleNumberPlateText(veh),
         damage = math.max(1, math.floor(miss * 100 + 0.5)), tyres = #tyres, workshop = workshop,
-        price = priceOf(miss, #tyres, workshop), cheaper = not workshop and priceOf(miss, #tyres, true) or nil }
+        price = priceOf(miss, #tyres, workshop, ai), cheaper = not workshop and priceOf(miss, #tyres, true, ai) or nil }
 end
 
 Callback.register('info', function(src)
@@ -474,14 +477,14 @@ Callback.register('info', function(src)
         return { ok = true, mechanics = countFor(src), call = { state = c.state, mechanic = c.mechanicName, dist = c.dist, price = c.quote, working = c.begun } }
     end
     local o, err = offer(src)
-    if not o then return { ok = err ~= 'err_phone' and err ~= 'err_generic', err = err, mechanics = countFor(src) } end
-    return { ok = true, mechanics = countFor(src), car = { net = o.net, model = o.model, plate = o.plate, damage = o.damage, tyres = o.tyres,
+    if not o then return { ok = err ~= 'err_phone' and err ~= 'err_generic', err = err, mechanics = countFor(src), ai = Config.Ai.Enabled } end
+    return { ok = true, mechanics = countFor(src), ai = Config.Ai.Enabled, car = { net = o.net, model = o.model, plate = o.plate, damage = o.damage, tyres = o.tyres,
         workshop = o.workshop, price = o.price, cheaper = o.cheaper } }
 end)
 
 guarded('call', function(src, net, price)
     if calls[src] then return fail('err_called') end
-    if countFor(src) == 0 then return fail('err_no_mechanic') end
+    if countFor(src) == 0 and not Config.Ai.Enabled then return fail('err_no_mechanic') end
     local now = os.time()
     if calledAt[src] and now - calledAt[src] < Config.CallCooldown then return fail('err_call_cooldown') end
     local o, err = offer(src)
@@ -506,8 +509,76 @@ guarded('cancelCall', function(src)
     local mechanic = c.mechanic
     local w = mechanic and duty[mechanic] and duty[mechanic].work
     if w and GetGameTimer() - w.ms < Config.StepSeconds * 3000 then return fail('err_begun') end
+    if c.state == 'ai' and c.begun and os.time() - c.begunAt < 90 then return fail('err_begun') end
     closeCall(src)
     if mechanic then notify(mechanic, 'call_cancelled', 'warn', 'phone') end
+    return { ok = true }
+end)
+
+---------------------------------------------------------------- the AI mechanic
+local function sendAi(customer, c)
+    c.state, c.aiAt, c.mechanicName = 'ai', os.time(), L('ai_name')
+    sendCustomer(customer, c)
+    notify(customer, 'ai_coming', 'success')
+    sendAll()
+    TriggerClientEvent('rsg-mechanic:client:ai', customer, { id = c.id, net = c.net,
+        indoor = GetEntityRoutingBucket(c.veh) ~= 0 or inside(GetEntityCoords(c.veh)) })
+end
+
+-- The customer's game makes and moves the AI mechanic. The server believes it when its ped is really there, next to a parked car.
+local function aiAt(src, id, net)
+    local c = calls[src]
+    if not c or c.id ~= id or c.state ~= 'ai' or not exists(c.veh) then return nil, 'err_no_call' end
+    if math.type(net) ~= 'integer' or os.time() - c.aiAt < Config.Ai.MinSeconds then return nil, 'err_generic' end
+    local ped = NetworkGetEntityFromNetworkId(net)
+    if not exists(ped) or GetEntityType(ped) ~= 1 or IsPedAPlayer(ped) or GetEntityModel(ped) & 0xFFFFFFFF ~= joaat(Config.Ai.Ped) & 0xFFFFFFFF
+        or GetEntityRoutingBucket(ped) ~= GetEntityRoutingBucket(c.veh) then return nil, 'err_generic' end
+    if #(GetEntityCoords(ped) - GetEntityCoords(c.veh)) > 8.0 then return nil, 'err_car_far' end
+    if #(GetEntityVelocity(c.veh)) > 1.0 then return nil, 'err_moving' end
+    return c
+end
+
+guarded('aiStart', function(src, id, net)
+    local c, err = aiAt(src, id, net)
+    if not c then return fail(err) end
+    if c.begun then return { ok = true } end
+    local miss, tyres = damageOf(c.veh)
+    if miss < 0.01 and #tyres == 0 then
+        closeCall(src, 'err_undamaged')
+        return fail('err_undamaged')
+    end
+    local price = math.min(c.quote, priceOf(miss, #tyres, atWorkshop(GetEntityCoords(c.veh)), true)) -- never more than the customer agreed to
+    if not canPay(src, price) then
+        notify(src, 'err_funds', 'error', 'money', price)
+        closeCall(src)
+        return fail('err_no_money')
+    end
+    c.quote, c.begun, c.begunAt = price, true, os.time()
+    sendCustomer(src, c)
+    return { ok = true }
+end)
+
+guarded('aiDone', function(src, id, net)
+    local c, err = aiAt(src, id, net)
+    if not c then return fail(err) end
+    if not c.begun or os.time() - c.begunAt < Config.Ai.StepSeconds - 1 then return fail('err_generic') end
+    local paid = charge(src, c.quote)
+    closeCall(src)
+    if not paid then
+        notify(src, 'err_funds', 'error', 'money', c.quote)
+        return fail('err_no_money')
+    end
+    fixCar(c.veh)
+    Economy.Collect(c.quote, 'service:repair')
+    notify(src, 'repaired', 'success', nil, c.quote)
+    log(Config.LogAi, 'ai', { src = src, title = 'Car repaired by the AI mechanic', level = 'info', fields = {
+        { name = 'Plate', value = GetVehicleNumberPlateText(c.veh) or '-' }, { name = 'Price', value = '$' .. c.quote } } })
+    return { ok = true }
+end)
+
+guarded('aiFailed', function(src, id)
+    local c = calls[src]
+    if c and c.id == id and c.state == 'ai' then closeCall(src, 'ai_failed') end
     return { ok = true }
 end)
 
@@ -719,7 +790,7 @@ end
 guarded('enter', function(src)
     local pos = posOf(src)
     if not pos or core:IsDead(src) or GetPlayerRoutingBucket(src) ~= 0 then return fail('err_generic') end
-    if not available(src) and not calls[src] then return fail('err_no_entry') end
+    if not available(src) and (not calls[src] or calls[src].state == 'ai') then return fail('err_no_entry') end
     local veh = drivenBy(src)
     if veh == false then return fail('err_generic') end
     if not veh then
@@ -765,8 +836,19 @@ end)
 local function tickCall(customer, c, now)
     if not exists(c.veh) then return closeCall(customer, 'call_car_gone') end
     if c.state == 'open' then
-        if countFor(customer) == 0 then return closeCall(customer, 'err_no_mechanic') end
-        if now - c.at > Config.AnswerSeconds then return closeCall(customer, 'no_answer') end
+        if countFor(customer) == 0 then
+            if not Config.Ai.Enabled then return closeCall(customer, 'err_no_mechanic') end
+            if now - c.at >= Config.Ai.Delay then sendAi(customer, c) end
+        elseif now - c.at > Config.AnswerSeconds then
+            if Config.Ai.Enabled and Config.Ai.WhenNoAnswer then return sendAi(customer, c) end
+            closeCall(customer, 'no_answer')
+        end
+        return
+    end
+    if c.state == 'ai' then
+        local pos = posOf(customer)
+        if pos and #(pos - GetEntityCoords(c.veh)) > Config.Ai.MaxAway then return closeCall(customer, 'ai_left') end
+        if now - c.aiAt > Config.Ai.GiveUpSeconds then closeCall(customer, 'ai_failed') end
         return
     end
     if not c.begun and now - c.takenAt > Config.ArriveSeconds then

@@ -11,7 +11,7 @@ rsg-core 2.15.0 (job `mechanic`, Discord channel `mechanic`) and rsg-ipl with it
 ## Player calls
 - The window (phone app, `Config.CallCommand`, or `exports['rsg-mechanic']:Open()`) shows the car the customer sits in, or the nearest damaged one within `CarDistance` metres that nobody else is driving. Cars and motorcycles only. Undamaged and burnt out cars are refused.
 - The phone item is needed (`RequireItem`), except at the workshop.
-- A call needs at least one other mechanic on duty who is not down. It closes after `AnswerSeconds` without an answer, when the last mechanic leaves, or when the car is gone.
+- A call goes to the mechanics on duty who are not down. It closes after `AnswerSeconds` without an answer, or when the car is gone. With no other mechanic on duty, also when the last one leaves, the AI mechanic takes it (with `Ai.Enabled = false` such a call is refused or closed).
 - A mechanic who drops the call, goes down, goes off duty, or does not start work within `ArriveSeconds` puts it back to open.
 - The customer can cancel, except while the mechanic is doing a step.
 
@@ -21,6 +21,14 @@ The price is worked out again when the work begins, and the customer pays the lo
 
 ### Repair
 The bonnet, then each burst tyre, with at most `MaxSteps.road` or `MaxSteps.workshop` steps. After the last step the customer pays and the car is fully repaired. A customer who cannot pay by then is told, and the mechanic can do the last step again or drop the call.
+
+## The AI mechanic
+Players see it as the breakdown service. It takes a call `Ai.Delay` seconds after nobody else on duty can. With `Ai.WhenNoAnswer = true` it also comes when mechanics are on duty but do not take the call within `AnswerSeconds`.
+- The customer's game makes the truck and the mechanic, on a road `Ai.SpawnDistance` metres away. They park at least `Ai.ParkGap` metres from the car. When the truck is held up or the car is far from a road, they are put close to it. In an interior or another routing bucket the mechanic comes without a truck.
+- The mechanic works at the engine and at burst tyres (`Ai.MaxSteps` places at most). The whole car is repaired in any case, including the bent steering of rsg-vehicledamage.
+- The price is the normal one times `Ai.PriceFactor`. It is taken when the repair is finished, and is never more than the price shown. The tax goes to the treasury; the rest leaves the economy. Ledger reason: `service:repair`.
+- The call closes without payment when the customer goes further than `Ai.MaxAway` metres from the car, or after `Ai.GiveUpSeconds`. The customer can cancel until the work begins.
+- A mechanic who comes on duty while it is on its way does not get this call. Its customers cannot go into the workshop.
 
 ## Breakdowns
 While a mechanic drives the service vehicle with no job, a breakdown is assigned every `Road.Next` seconds. The spots come from the story mode towing script. The car appears once the mechanic is near. The driver stands next to it, and drives off after the repair. Pay: `Road.Pay.base` + `perKm`, times the fare multiplier. Taking a player's call drops a breakdown that was not started yet.
@@ -48,10 +56,11 @@ Needs rsg-reputation. `Config.Reputation`: 3 points per player's car, 2 per brea
 | `AcceptCommand`, `AcceptKey`, `DropCommand` | Taking a call and dropping a job. Players can rebind the key |
 | `AnswerSeconds`, `ArriveSeconds` | When a call closes or opens again |
 | `Price`, `PayFrom`, `PayTo` | See above |
+| `Ai` | The AI mechanic, see above |
 | `StepSeconds`, `SkillChecks`, `MissSeconds`, `MaxSteps`, `WorkDistance` | The work on a car |
 | `Road`, `Lift`, `CancelCooldown`, `MaxSpeed` | Breakdowns and workshop cars |
 | `Reputation`, `SameCustomerMinutes`, `PanelPosition` | Reputation and the panel |
-| `LogHire`, `LogDuty`, `LogRepair`, `LogJobs` | Discord log switches |
+| `LogHire`, `LogDuty`, `LogRepair`, `LogAi`, `LogJobs` | Discord log switches |
 
 `shared/locations.lua`: the workshop, breakdown spots, owner addresses, cars and people.
 
@@ -67,6 +76,7 @@ None. Nothing to import. Duty and calls are not kept after a logout or restart.
 
 ## Security
 Job, duty, position, routing bucket, the car's speed and the time spent are checked on the server for every step. A customer only pays for a price they saw. A job is closed before it is paid, so it cannot be paid twice. Skill checks are for the player only: a miss makes the step longer, and nothing the client says about them changes the pay. Trips faster than `MaxSpeed` are refused and reported to rsg-anticheat (`mechanic_breakdown`, `mechanic_delivery`). Teleports ask rsg-anticheat for grace first.
+The AI mechanic is moved by the customer's game. The server checks that its ped stands next to a parked car, times the work, and takes the money before the repair.
 Damage is what the game of the car's owner reports, as everywhere in the game.
 
 ## Notes
@@ -75,10 +85,13 @@ Damage is what the game of the car's owner reports, as everywhere in the game.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `mechanic`. Set `set rsg_webhook_mechanic "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Events: `hire`, `duty`, `repair`, `job` (`Config.LogHire`, `LogDuty`, `LogRepair`, `LogJobs`). Use `/webhooktest mechanic` to check it.
+Events: `hire`, `duty`, `repair`, `ai`, `job` (`Config.LogHire`, `LogDuty`, `LogRepair`, `LogAi`, `LogJobs`). Use `/webhooktest mechanic` to check it.
 
 ## 1.1.0: job centre
 With rsg-jobcentre running, signing up sends an application, and finished work counts for the weekly job report. Without it everything works as before. Requires rsg-core 2.16.0.
+
+## 1.2.0: AI mechanic
+New: `client/ai.lua`, `Config.Ai`, `Config.LogAi`. Not tested in game. Check how the truck drives and parks, and where the mechanic stands.
 
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

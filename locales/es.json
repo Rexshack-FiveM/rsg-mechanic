@@ -121,5 +121,10 @@
   "err_car_far": "Tienes que estar junto al coche.",
   "err_moving": "El coche tiene que estar parado.",
   "err_ride": "Estás demasiado lejos del lugar de entrega.",
-  "prompt_on_duty": "Pulsa ~INPUT_CONTEXT~ para entrar en el taller"
+  "prompt_on_duty": "Pulsa ~INPUT_CONTEXT~ para entrar en el taller",
+  "ai_name": "Asistencia en carretera",
+  "ai_coming": "La asistencia en carretera viene a reparar tu coche.",
+  "ai_failed": "La asistencia en carretera no pudo reparar tu coche. No has pagado nada.",
+  "ai_left": "Te has alejado demasiado de tu coche. La asistencia en carretera se ha dado la vuelta.",
+  "app_ai": "No hay ningún mecánico de servicio. Vendrá la asistencia en carretera."
 }

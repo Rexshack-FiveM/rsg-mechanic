@@ -121,5 +121,10 @@
   "err_car_far": "Musisz stać obok samochodu.",
   "err_moving": "Samochód musi stać w miejscu.",
   "err_ride": "Jesteś zbyt daleko od miejsca oddania samochodu.",
-  "prompt_on_duty": "Naciśnij ~INPUT_CONTEXT~, aby wejść do warsztatu"
+  "prompt_on_duty": "Naciśnij ~INPUT_CONTEXT~, aby wejść do warsztatu",
+  "ai_name": "Pomoc drogowa",
+  "ai_coming": "Pomoc drogowa jedzie naprawić twój samochód.",
+  "ai_failed": "Pomoc drogowa nie mogła naprawić twojego samochodu. Nic nie zapłacono.",
+  "ai_left": "Jesteś za daleko od samochodu. Pomoc drogowa zawróciła.",
+  "app_ai": "Żaden mechanik nie pracuje. Przyjedzie pomoc drogowa."
 }

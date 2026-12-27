@@ -77,7 +77,7 @@ const field = (label, value) => h('div', { class: 'field' }, h('div', { class: '
 const button = (cls, text, onclick, disabled) => h('button', { class: 'btn ' + cls, onclick, disabled: disabled || S.busy }, text)
 
 function callView({ call }) {
-  const status = call.working ? 'call_working' : call.state === 'taken' ? 'call_taken' : 'call_open'
+  const status = call.working ? 'call_working' : call.state !== 'open' ? 'call_taken' : 'call_open'
   const dist = call.dist >= 1000 ? (call.dist / 1000).toFixed(1) + ' km' : call.dist + ' m'
   return [
     h('div', { class: 'big' }, icon('wrench'), h('div', {}, t(status))),
@@ -88,8 +88,8 @@ function callView({ call }) {
   ]
 }
 
-function carView({ car, err, mechanics }) {
-  const parts = [h('div', { class: mechanics > 0 ? 'chip' : 'chip none' }, mechanics > 0 ? t('app_mechanics', mechanics) : t('err_no_mechanic'))]
+function carView({ car, err, mechanics, ai }) {
+  const parts = [h('div', { class: mechanics > 0 || ai ? 'chip' : 'chip none' }, mechanics > 0 ? t('app_mechanics', mechanics) : t(ai ? 'app_ai' : 'err_no_mechanic'))]
   if (!car) parts.push(h('p', { class: 'note' }, t(err || 'err_no_car')))
   else {
     parts.push(field(t('panel_car'), `${car.name} · ${String(car.plate || '').trim()}`), field(t('app_damage'), car.damage + '%'))
@@ -98,7 +98,7 @@ function carView({ car, err, mechanics }) {
     if (car.cheaper && car.cheaper < car.price) parts.push(h('p', { class: 'note' }, t('app_cheaper', money(car.cheaper))))
     parts.push(h('p', { class: 'note' }, t('app_note')))
   }
-  parts.push(button('go', t('app_call'), () => run('call', { net: car.net, price: car.price }), !car || mechanics < 1), button('', t('app_refresh'), () => run('info')))
+  parts.push(button('go', t('app_call'), () => run('call', { net: car.net, price: car.price }), !car || (mechanics < 1 && !ai)), button('', t('app_refresh'), () => run('info')))
   return parts
 }
 

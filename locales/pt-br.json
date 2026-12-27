@@ -121,5 +121,10 @@
   "err_car_far": "Você precisa estar ao lado do carro.",
   "err_moving": "O carro precisa estar parado.",
   "err_ride": "Você está longe demais do local da entrega.",
-  "prompt_on_duty": "Pressione ~INPUT_CONTEXT~ para entrar na oficina"
+  "prompt_on_duty": "Pressione ~INPUT_CONTEXT~ para entrar na oficina",
+  "ai_name": "Socorro mecânico",
+  "ai_coming": "O socorro mecânico está vindo consertar seu carro.",
+  "ai_failed": "O socorro mecânico não conseguiu consertar seu carro. Você não pagou nada.",
+  "ai_left": "Você se afastou demais do seu carro. O socorro mecânico voltou.",
+  "app_ai": "Nenhum mecânico está em serviço. O socorro mecânico virá."
 }

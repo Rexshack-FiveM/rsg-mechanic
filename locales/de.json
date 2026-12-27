@@ -121,5 +121,10 @@
   "err_car_far": "Du musst neben dem Auto stehen.",
   "err_moving": "Das Auto muss stillstehen.",
   "err_ride": "Du bist zu weit vom Übergabeort entfernt.",
-  "prompt_on_duty": "Drücke ~INPUT_CONTEXT~, um die Werkstatt zu betreten"
+  "prompt_on_duty": "Drücke ~INPUT_CONTEXT~, um die Werkstatt zu betreten",
+  "ai_name": "Pannendienst",
+  "ai_coming": "Der Pannendienst kommt, um dein Auto zu reparieren.",
+  "ai_failed": "Der Pannendienst konnte dein Auto nicht reparieren. Du hast nichts bezahlt.",
+  "ai_left": "Du hast dich zu weit von deinem Auto entfernt. Der Pannendienst ist umgekehrt.",
+  "app_ai": "Kein Mechaniker ist im Dienst. Der Pannendienst kommt."
 }

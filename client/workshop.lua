@@ -109,7 +109,7 @@ CreateThread(function()
                         if IsControlJustPressed(0, 38) then M.request('lift') Wait(500) end
                     end
                 end
-            elseif (M.state or M.call) and car and #(pos - W.garage) < 25.0 and driving(ped) then
+            elseif M.mayEnter() and car and #(pos - W.garage) < 25.0 and driving(ped) then
                 wait = 0
                 M.marker(1, W.garage - vector3(0.0, 0.0, 0.9), 3.0)
                 if #(pos - W.garage) < W.garageDistance and GetEntitySpeed(ped) < 3.0 then

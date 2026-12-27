@@ -34,6 +34,30 @@ Config.Price = {
 }
 Config.PayFrom = { 'cash', 'bank' } -- the first one that covers the whole price
 
+-- The AI mechanic (breakdown service). It comes to a caller when no other player is on duty as a mechanic.
+Config.Ai = {
+    Enabled = true,
+    WhenNoAnswer = false,     -- true: it also comes when mechanics are on duty but nobody takes the call within AnswerSeconds
+    PriceFactor = 1.0,        -- its price, times the normal price of Config.Price
+    Delay = 3,                -- seconds after the call before it is sent
+    Vehicle = 'utillitruck3',
+    Ped = 's_m_m_autoshop_01',
+    SpawnDistance = { min = 120.0, max = 200.0 }, -- the truck appears on a road this far away
+    Speed = 20.0,             -- m/s the driver aims for
+    DrivingStyle = 786603,    -- normal driving, obeys traffic rules
+    ParkGap = 10.0,           -- metres between the truck and the car, at least
+    DriveSeconds = 90,        -- not there by then: the truck is put on the road near the car
+    StuckSeconds = 20,        -- the same when it stands still this long
+    MaxWalk = 70.0,           -- metres the mechanic will walk; further from the road, the mechanic is put next to the car
+    WalkSeconds = 25,         -- not at the bonnet or the wheel by then: the mechanic is put there
+    IndoorSeconds = 8,        -- wait when no truck can come at all (inside an interior)
+    StepSeconds = 8,          -- the bonnet, and every burst tyre
+    MaxSteps = 3,
+    MinSeconds = 8,           -- the server refuses work sooner than this after the mechanic was sent
+    MaxAway = 120.0,          -- metres between the customer and the car; further away the call is closed
+    GiveUpSeconds = 300,      -- not finished by then: the call is closed, and nothing is paid
+}
+
 -- The work on a car.
 Config.StepSeconds = 8        -- one step (bonnet or a wheel)
 Config.SkillChecks = 2        -- checks in every step; a miss costs time, nothing else
@@ -80,4 +104,5 @@ Config.PanelPosition = 'right' -- the on-screen panel: 'right', 'left', 'top-lef
 Config.LogHire = true
 Config.LogDuty = true     -- one entry when a mechanic goes off duty: jobs and earnings
 Config.LogRepair = true   -- one entry for every player's car repaired
+Config.LogAi = true       -- one entry for every car repaired by the AI mechanic
 Config.LogJobs = false    -- one entry for every breakdown and workshop car

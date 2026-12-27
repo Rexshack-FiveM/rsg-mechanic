@@ -121,5 +121,10 @@
   "err_car_far": "You have to stand next to the car.",
   "err_moving": "The car has to stand still.",
   "err_ride": "You are too far from the place where you handed over the car.",
-  "prompt_on_duty": "Press ~INPUT_CONTEXT~ to enter the workshop"
+  "prompt_on_duty": "Press ~INPUT_CONTEXT~ to enter the workshop",
+  "ai_name": "Breakdown service",
+  "ai_coming": "The breakdown service is coming to repair your car.",
+  "ai_failed": "The breakdown service could not repair your car. You paid nothing.",
+  "ai_left": "You went too far from your car. The breakdown service turned back.",
+  "app_ai": "No mechanic is on duty. The breakdown service will come."
 }

@@ -121,5 +121,10 @@
   "err_car_far": "Vous devez être à côté de la voiture.",
   "err_moving": "La voiture doit être à l'arrêt.",
   "err_ride": "Vous êtes trop loin du lieu de remise.",
-  "prompt_on_duty": "Appuyez sur ~INPUT_CONTEXT~ pour entrer dans l'atelier"
+  "prompt_on_duty": "Appuyez sur ~INPUT_CONTEXT~ pour entrer dans l'atelier",
+  "ai_name": "Service de dépannage",
+  "ai_coming": "Le service de dépannage vient réparer votre voiture.",
+  "ai_failed": "Le service de dépannage n'a pas pu réparer votre voiture. Vous n'avez rien payé.",
+  "ai_left": "Vous vous êtes trop éloigné de votre voiture. Le service de dépannage a fait demi-tour.",
+  "app_ai": "Aucun mécanicien n'est en service. Le service de dépannage viendra."
 }
