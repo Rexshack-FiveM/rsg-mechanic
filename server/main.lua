@@ -53,6 +53,13 @@ local function nameOf(src)
     return name ~= '' and name or L('mechanic')
 end
 
+-- In cuffs or in jail: going into the workshop would take them away from the police.
+local function held(src)
+    if GetResourceState('rsg-police') ~= 'started' then return false end
+    local ok, yes = pcall(function() return exports['rsg-police']:IsCuffed(src) or exports['rsg-police']:IsJailed(src) end)
+    return ok and yes == true
+end
+
 local function flag(src, name, details, weight)
     if GetResourceState('rsg-anticheat') == 'started' then exports['rsg-anticheat']:Flag(src, name, details, weight) end
 end
@@ -827,7 +834,7 @@ end)
 
 guarded('ride', function(src)
     local r, pos = rides[src], posOf(src)
-    if not r or not available(src) or os.time() - r.at > Config.Lift.RideBackSeconds + 3 then return fail('err_generic') end
+    if not r or not available(src) or held(src) or os.time() - r.at > Config.Lift.RideBackSeconds + 3 then return fail('err_generic') end
     if not pos or flat(pos, r.pos) > 60.0 or GetVehiclePedIsIn(GetPlayerPed(src), false) ~= 0 then return fail('err_ride') end
     rides[src] = nil
     grace(src)
@@ -971,7 +978,7 @@ end
 
 guarded('enter', function(src)
     local pos = posOf(src)
-    if not pos or core:IsDead(src) or GetPlayerRoutingBucket(src) ~= 0 then return fail('err_generic') end
+    if not pos or core:IsDead(src) or held(src) or GetPlayerRoutingBucket(src) ~= 0 then return fail('err_generic') end
     if not available(src) and (not calls[src] or calls[src].state == 'ai') then return fail('err_no_entry') end
     local veh = drivenBy(src)
     if veh == false then return fail('err_generic') end

@@ -48,7 +48,7 @@ The price is `Plates.Price` with rsg-economy's service multiplier and tax. The m
 The new plate is for good. Everything saved by plate goes along: the parts and paint of rsg-customs, the trunk and glovebox, and the police watch list. The police can still find the car by its old plate for 30 days.
 
 ## The workshop
-The inside is the game's auto shop at -1350, 160, -100, shared by everybody (no routing bucket). Mechanics on duty and customers with a call can go in, on foot at the door or by car at the garage. Everybody can always leave. Vehicles longer than `Workshop.maxLength` do not fit.
+The inside is the game's auto shop at -1350, 160, -100, shared by everybody (no routing bucket). Mechanics on duty and customers with a call can go in, on foot at the door or by car at the garage. Cuffed or jailed players cannot go in. Everybody can always leave. Vehicles longer than `Workshop.maxLength` do not fit.
 rsg-ipl switches on three versions of the car lift at once. This resource keeps `entity_set_car_lift_default`.
 
 ## Reputation
@@ -106,6 +106,9 @@ New: `client/ai.lua`, `Config.Ai`, `Config.LogAi`. Not tested in game. Check how
 
 ## 1.3.0: custom number plates
 Mechanics on duty can make a number plate with the text the owner of a car wants. `shared/config.lua` has a new part `Config.Plates` and `Config.LogPlates`. Update together with rsg-dealership 1.15.0, rsg-customs 1.3.2, rsg-inventory 2.21.1, rsg-anpr 1.0.3 and rsg-police 1.8.1. Not tested in game.
+
+## 1.3.1: cuffed players
+A cuffed or jailed player cannot go into the workshop or take the ride back to it, which took them away from the police. The server checks this with rsg-police.
 
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

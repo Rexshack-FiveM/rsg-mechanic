@@ -49,6 +49,9 @@ A call without a mechanic on duty is answered by an AI mechanic, who drives to t
 ## 1.3.0: custom number plates
 Mechanics on duty can make a number plate with the text the owner of a car wants. `shared/config.lua` has a new part `Config.Plates` and `Config.LogPlates`. Update together with rsg-dealership 1.15.0, rsg-customs 1.3.2, rsg-inventory 2.21.1, rsg-anpr 1.0.3 and rsg-police 1.8.1. Not tested in game.
 
+## 1.3.1: cuffed players
+A cuffed or jailed player cannot go into the workshop or take the ride back to it, which took them away from the police. The server checks this with rsg-police.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
