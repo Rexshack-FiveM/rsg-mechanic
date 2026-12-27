@@ -142,6 +142,7 @@ function M.panel()
             local veh = M.vehicle(t.net)
             local model = t.model or (veh and GetEntityModel(veh))
             if model then d.rows[#d.rows + 1] = { L('panel_car'), M.carName(model) } end
+            if t.text then d.rows[#d.rows + 1] = { L('panel_plate'), t.text } end
             if t.stage == 'work' and #t.steps > 0 then d.rows[#d.rows + 1] = { L('panel_step'), ('%d / %d'):format(t.step, #t.steps) } end
             d.rows[#d.rows + 1] = { L('panel_pay'), '$' .. t.pay }
             if (t.careful or 0) > 0 then d.rows[#d.rows + 1] = { L('panel_careful'), '+$' .. t.careful } end
@@ -241,6 +242,7 @@ local function useTarget() return Config.UseTarget and GetResourceState('rsg-tar
 
 local function removeZones()
     if GetResourceState('rsg-target') == 'started' then
+        if #zones > 0 then exports['rsg-target']:removeGlobalVehicle('mechanic_plate') end
         for _, z in ipairs(zones) do exports['rsg-target']:removeZone(z) end
     end
     zones = {}
@@ -257,6 +259,10 @@ local function registerTarget()
         { name = 'mechanic_vehicle', label = L('target_vehicle'), icon = 'fa-solid fa-truck', distance = dist, canInteract = function() return M.state ~= nil end, onSelect = newVehicle },
         { name = 'mechanic_stop', label = L('target_stop'), icon = 'fa-solid fa-flag-checkered', distance = dist, canInteract = function() return M.state ~= nil end, onSelect = endDuty },
     } })
+    if Config.Plates.Enabled then
+        exports['rsg-target']:addGlobalVehicle({ { name = 'mechanic_plate', label = L('target_plate'), icon = 'fa-solid fa-id-card', distance = 3.0,
+            canInteract = M.canPlate, onSelect = function(d) M.makePlate(d.entity) end } })
+    end
 end
 AddEventHandler('onClientResourceStart', function(res) if res == 'rsg-target' then zones = {} registerTarget() end end)
 

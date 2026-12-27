@@ -4,8 +4,9 @@ local core = exports['rsg-core']
 local W = Config.Workshop
 local duty = {}   -- [src] = the mechanic's shift
 local calls = {}  -- [src of the customer] = the call
-local busy, startedAt, vehicleAt, calledAt, liftAt, rides = {}, {}, {}, {}, {}, {} -- cleared on logout: Enhanced reuses server IDs
+local busy, startedAt, vehicleAt, calledAt, liftAt, rides, plateAt = {}, {}, {}, {}, {}, {}, {} -- cleared on logout: Enhanced reuses server IDs
 local helped = {} -- [mechanic citizenid .. customer citizenid] = os.time() of the last repair that gave reputation
+local offers = {} -- [src of the owner] = a number plate they are asked about
 local nextId = 0
 
 local WHEELS = { { name = 'wheel_lf', id = 0 }, { name = 'wheel_rf', id = 1 }, { name = 'wheel_lr', id = 4 }, { name = 'wheel_rr', id = 5 } }
@@ -96,7 +97,7 @@ local function sendDuty(src)
     local t = s.task
     TriggerClientEvent('rsg-mechanic:client:duty', src, { calls = list, done = s.done, total = s.total, van = s.net, task = t and {
         id = t.id, kind = t.kind, net = t.net, spot = t.spot, drop = t.drop, steps = t.steps, step = t.step, stage = t.stage,
-        pay = t.pay, careful = t.careful, customer = t.customerName, model = t.model, onLift = t.onLift,
+        pay = t.pay, careful = t.careful, customer = t.customerName, model = t.model, text = t.text, onLift = t.onLift,
     } or nil })
 end
 local function sendAll() for src in pairs(duty) do sendDuty(src) end end
@@ -125,9 +126,12 @@ local function priceOf(miss, tyres, workshop, ai)
     return math.floor(Economy.Price('service', math.floor(base * (ai and Config.Ai.PriceFactor or 1.0))))
 end
 
+-- Breakdowns and workshop cars are made by the server. The others belong to players and are never removed.
+local function serverCar(t) return t.kind == 'road' or t.kind == 'lift' end
+
 local function isJobCar(veh)
     for _, s in pairs(duty) do
-        if s.veh == veh or (s.task and s.task.kind ~= 'call' and s.task.veh == veh) then return true end
+        if s.veh == veh or (s.task and serverCar(s.task) and s.task.veh == veh) then return true end
     end
     return false
 end
@@ -258,6 +262,8 @@ local function dropTask(src, s, wait, later)
     s.task = nil
     rest(s, wait)
     if t.kind == 'call' then releaseCall(t.customer)
+    elseif t.kind == 'plate' then
+        if t.customer ~= src and core:GetCitizenId(t.customer) == t.cid then notify(t.customer, 'plate_stopped', 'warn') end
     elseif t.veh then
         local veh = t.veh
         if later == 0 then remove(veh) else SetTimeout(later or 6000, function() remove(veh) end) end
@@ -343,6 +349,65 @@ local function canPay(customer, amount)
     return false
 end
 
+---------------------------------------------------------------- custom number plates (rsg-dealership keeps the plates and the rules for them)
+-- Takes the price from the first account that covers it. Returns the account.
+local function chargePlate(customer, amount)
+    for _, account in ipairs(Config.PayFrom) do
+        if (core:GetMoney(customer, account) or 0) >= amount and core:RemoveMoney(customer, account, amount, 'service:plate') then return account end
+    end
+end
+
+local function dealer(name, net, text)
+    if GetResourceState('rsg-dealership') ~= 'started' then return nil, 'err_generic' end
+    local called, res, err = pcall(function() return exports['rsg-dealership'][name](nil, net, text) end)
+    if not called then
+        print(('^1[rsg-mechanic] %s: %s^0'):format(name, res))
+        return nil, 'err_generic'
+    end
+    return res, err
+end
+
+-- The plate is ready: the owner pays, then the car gets it. Returns an error key when that is not possible.
+local function finishPlate(src, s, t)
+    local text, err = dealer('CheckPlate', t.net, t.text) -- somebody else can have taken it meanwhile
+    if s.task ~= t then return 'err_no_job' end
+    if not text then
+        dropTask(src, s, 5)
+        return err
+    end
+    local customer, own = t.customer, t.customer == src
+    local pos = core:GetCitizenId(customer) == t.cid and posOf(customer)
+    if not pos or #(pos - GetEntityCoords(t.veh)) > Config.Plates.OwnerDistance then return 'err_plate_owner' end
+    local account = chargePlate(customer, t.price)
+    if not account then
+        if not own then notify(customer, 'err_plate_funds', 'error', 'money') end
+        return own and 'err_plate_funds' or 'err_customer_funds'
+    end
+    s.finishing = true
+    local plate, old = dealer('SetPlate', t.net, text)
+    s.finishing = nil
+    if s.task == t then s.task = nil end
+    rest(s, 5)
+    if not plate then
+        core:PayCharacter(t.cid, account, t.price, 'refund:plate')
+        if duty[src] == s then sendDuty(src) end
+        return old
+    end
+    local tax = Economy.Collect(t.price, 'service:plate') or 0
+    local sum = math.max(0, math.min(t.pay, t.price - math.ceil(tax)))
+    if sum > 0 and (duty[src] ~= s or not core:AddMoney(src, Config.PayTo, sum, 'job:mechanic')) then sum = 0 end
+    if sum > 0 then notify(src, 'paid', 'success', 'money', sum) end
+    if own then notify(src, 'plate_done', 'success', nil, plate, t.price)
+    else
+        notify(customer, 'plate_done', 'success', nil, plate, t.price)
+        if duty[src] == s and mayRepute(src, customer) then addReputation(src, 'plate') end
+    end
+    s.total = s.total + sum
+    if duty[src] == s then sendDuty(src) end
+    log(Config.LogPlates, 'plate', { src = src, target = not own and customer or nil, title = 'Custom number plate fitted', level = 'success', fields = {
+        { name = 'Old plate', value = old }, { name = 'New plate', value = plate }, { name = 'Price', value = '$' .. t.price }, { name = 'To the mechanic', value = '$' .. sum } } })
+end
+
 -- Returns an error key when the customer cannot pay after all.
 local function finishCall(src, s, t)
     local customer, c = t.customer, calls[t.customer]
@@ -396,7 +461,7 @@ local function endDuty(src, reason, now)
         remove(s.veh)
     else
         notify(src, reason, reason == 'duty_ended' and 'success' or 'warn')
-        if s.done > 0 then notify(src, 'duty_summary', 'info', 'money', s.done, s.total) end
+        if s.done > 0 or s.total > 0 then notify(src, 'duty_summary', 'info', 'money', s.done, s.total) end
         SetTimeout(6000, function() remove(s.veh) end)
     end
     log(Config.LogDuty, 'duty', { src = src, title = 'Mechanic went off duty', level = 'info', fields = {
@@ -695,6 +760,7 @@ guarded('stepStart', function(src, id)
             return fail('err_generic')
         end
     end
+    if t.kind == 'plate' and not atWorkshop(GetEntityCoords(t.veh)) then return fail('err_plate_workshop') end
     s.work = { id = id, step = t.step, ms = GetGameTimer() }
     return { ok = true }
 end)
@@ -720,6 +786,9 @@ guarded('stepDone', function(src, id)
         if err then return fail(err) end
     elseif t.kind == 'road' then
         finishRoad(src, s, t)
+    elseif t.kind == 'plate' then
+        local err = finishPlate(src, s, t)
+        if err then return fail(err) end
     else
         t.stage = 'deliver'
         SetVehicleDoorsLocked(t.veh, 1)
@@ -763,6 +832,119 @@ guarded('ride', function(src)
     rides[src] = nil
     grace(src)
     return { ok = true, pos = W.doorOut }
+end)
+
+---------------------------------------------------------------- ordering a number plate
+local function closeOffer(customer)
+    if not offers[customer] then return end
+    offers[customer] = nil
+    TriggerClientEvent('rsg-mechanic:client:plateOffer', customer, nil)
+end
+
+-- May this mechanic start on a plate now? Returns an error key when not.
+local function plateReady(src)
+    local P = Config.Plates
+    if not P.Enabled then return 'err_generic' end
+    if not available(src) then return 'err_not_on_duty' end
+    if (core:GetJob(src).grade or 0) < P.Grade then return 'err_plate_grade' end
+    local s = duty[src]
+    if s.task and (s.task.kind ~= 'road' or s.task.step > 1 or s.work) then return 'err_has_job' end
+end
+
+-- The car, when the mechanic stands next to it at the workshop and its owner is there too. Second value: an error key.
+local function plateCar(src, net)
+    local P = Config.Plates
+    local veh = math.type(net) == 'integer' and NetworkGetEntityFromNetworkId(net)
+    if not exists(veh) or GetEntityType(veh) ~= 2 then return nil, 'err_plate_car' end
+    local pos, at = posOf(src), GetEntityCoords(veh)
+    if not pos or #(pos - at) > P.Distance or GetPlayerRoutingBucket(src) ~= GetEntityRoutingBucket(veh) then return nil, 'err_car_far' end
+    if not atWorkshop(at) then return nil, 'err_plate_workshop' end
+    if #(GetEntityVelocity(veh)) > 1.0 then return nil, 'err_moving' end
+    local car = dealer('GetSpawnedCar', net)
+    if not car then return nil, 'err_plate_car' end
+    for _, s in pairs(duty) do if s.task and s.task.veh == veh then return nil, 'err_plate_busy' end end
+    for _, id in ipairs(GetPlayers()) do
+        id = tonumber(id)
+        if core:GetCitizenId(id) == car.owner then
+            local p = posOf(id)
+            if not p or #(p - at) > P.OwnerDistance or core:IsDead(id) then break end
+            local base = id == src and P.Price * (100 - P.Share) / 100 or P.Price
+            local price = math.max(1, math.floor(Economy.Price('service', math.floor(base))))
+            return { veh = veh, net = net, customer = id, cid = car.owner, plate = car.plate, price = price, pay = id == src and 0 or math.floor(price * P.Share / 100) }
+        end
+    end
+    return nil, 'err_plate_owner'
+end
+
+local function beginPlate(src, o)
+    local s = duty[src]
+    if s.task then dropTask(src, s, 0) end
+    s.task = newTask('plate', { customer = o.customer, cid = o.cid, customerName = o.customer ~= src and nameOf(o.customer) or nil,
+        veh = o.veh, net = o.net, text = o.text, price = o.price, pay = o.pay, steps = { 'plate' } })
+    sendAll()
+end
+
+guarded('plateInfo', function(src, net)
+    local err = plateReady(src)
+    if err then return fail(err) end
+    local c, bad = plateCar(src, net)
+    if not c then return fail(bad) end
+    return { ok = true, model = GetEntityModel(c.veh), plate = c.plate, price = c.price, pay = c.pay, own = c.customer == src }
+end)
+
+guarded('plateOrder', function(src, net, text, price)
+    local now, P = os.time(), Config.Plates
+    local err = plateReady(src)
+    if err then return fail(err) end
+    for _, o in pairs(offers) do if o.mechanic == src then return fail('err_plate_wait') end end
+    local c, bad = plateCar(src, net)
+    if not c then return fail(bad) end
+    if type(price) ~= 'number' or c.price > price then return fail('err_changed') end
+    c.text, bad = dealer('CheckPlate', net, text)
+    if not c.text then return fail(bad) end
+    err = plateReady(src) -- the database was asked meanwhile
+    if err then return fail(err) end
+    if c.customer == src then
+        if not canPay(src, c.price) then return fail('err_plate_funds') end
+        beginPlate(src, c)
+        return { ok = true }
+    end
+    if plateAt[src] and now - plateAt[src] < P.OfferCooldown then return fail('err_plate_wait') end
+    if offers[c.customer] then return fail('err_plate_busy') end
+    nextId = nextId + 1
+    plateAt[src], c.mechanic, c.id = now, src, nextId
+    offers[c.customer] = c
+    TriggerClientEvent('rsg-mechanic:client:plateOffer', c.customer, { id = c.id, mechanic = nameOf(src), model = GetEntityModel(c.veh), plate = c.plate, text = c.text, price = c.price })
+    SetTimeout(P.OfferSeconds * 1000, function()
+        if offers[c.customer] ~= c then return end
+        closeOffer(c.customer)
+        if duty[src] then notify(src, 'plate_no_answer', 'warn') end
+    end)
+    return { ok = true, asked = true }
+end)
+
+guarded('plateAnswer', function(src, id, yes)
+    local o = offers[src]
+    if not o or o.id ~= id then return fail('err_plate_late') end
+    offers[src] = nil
+    local mechanic = o.mechanic
+    if yes ~= true then
+        notify(mechanic, 'plate_declined', 'warn')
+        return { ok = true }
+    end
+    local c
+    local err = plateReady(mechanic)
+    if not err then c, err = plateCar(mechanic, o.net) end
+    err = err or plateReady(mechanic) -- plateCar waits for the database
+    if not err and (c.veh ~= o.veh or c.customer ~= src) then err = 'err_plate_car' end
+    if not err and not canPay(src, o.price) then err = 'err_plate_funds' end
+    if err then
+        notify(mechanic, err == 'err_plate_funds' and 'err_customer_funds' or err, 'warn')
+        return fail(err == 'err_plate_funds' and err or 'err_plate_late')
+    end
+    beginPlate(mechanic, o)
+    notify(mechanic, 'plate_agreed', 'success')
+    return { ok = true }
 end)
 
 ---------------------------------------------------------------- in and out of the workshop
@@ -874,6 +1056,12 @@ local function tickDuty(src, s, now)
         return
     end
     if t.kind == 'call' then return end
+    if t.kind == 'plate' then
+        if exists(t.veh) and core:GetCitizenId(t.customer) == t.cid and atWorkshop(GetEntityCoords(t.veh)) and now - t.at <= Config.Plates.Timeout then return end
+        if s.finishing then return end -- being paid right now
+        notify(src, now - t.at > Config.Plates.Timeout and 'job_timeout' or 'plate_gone', 'warn')
+        return dropTask(src, s, 5)
+    end
     if now - t.at > Config[t.kind == 'road' and 'Road' or 'Lift'].Timeout then
         notify(src, 'job_timeout', 'warn')
         return dropTask(src, s, Config.CancelCooldown)
@@ -920,6 +1108,8 @@ local function gone(src)
         closeCall(src)
         if mechanic then notify(mechanic, 'call_gone', 'warn') end
     end
+    offers[src], plateAt[src] = nil, nil
+    for customer, o in pairs(offers) do if o.mechanic == src then closeOffer(customer) end end
     busy[src], startedAt[src], vehicleAt[src], calledAt[src], liftAt[src], rides[src] = nil, nil, nil, nil, nil, nil
 end
 AddEventHandler('rsg-core:server:playerUnloaded', gone)
@@ -928,7 +1118,7 @@ AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for _, s in pairs(duty) do
         remove(s.veh)
-        if s.task and s.task.kind ~= 'call' then remove(s.task.veh) end
+        if s.task and serverCar(s.task) then remove(s.task.veh) end
     end
 end)
 

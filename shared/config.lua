@@ -65,6 +65,22 @@ Config.MissSeconds = 2
 Config.MaxSteps = { road = 4, workshop = 2 } -- for a player's car
 Config.WorkDistance = 1.6     -- metres from the marker
 
+-- Custom number plates: a mechanic on duty makes one for a car that stands at the workshop, and its owner says yes or no.
+-- Needs rsg-dealership 1.15.0; the rules for the text (length, blocked words) are in its Config.Plates. The AI mechanic does not make them.
+Config.Plates = {
+    Enabled = true,
+    Grade = 0,                -- lowest rank of the job that may make them
+    Command = 'mechplate',    -- opens the window for the nearest car (false for none); with rsg-target the car itself has the option
+    Price = 1000,             -- dollars, before rsg-economy's service price and tax
+    Share = 40,               -- percent of the price that the mechanic earns; the rest is for the plate and leaves the economy
+                              -- A mechanic's own car costs the price without this part.
+    Distance = 8.0,           -- metres between the mechanic and the middle of the car
+    OwnerDistance = 15.0,     -- metres between the owner and the car, when asked and when the plate is fitted
+    OfferSeconds = 45,        -- the owner answers within this time
+    OfferCooldown = 20,       -- seconds before the same mechanic can ask somebody again
+    Timeout = 300,            -- seconds to fit the plate
+}
+
 Config.PayTo = 'cash'         -- 'cash' or 'bank'
 
 -- Breakdowns on the road: between calls, while the mechanic drives the service vehicle.
@@ -95,7 +111,7 @@ Config.CancelCooldown = 60    -- seconds without a new job after dropping one
 Config.MaxSpeed = 75.0        -- m/s; anything faster over the whole trip is refused and reported to rsg-anticheat
 
 -- Reputation for honest work (needs rsg-reputation; its daily limits apply). false for none.
-Config.Reputation = { track = 'citizen', call = 3, road = 2, lift = 3 }
+Config.Reputation = { track = 'citizen', call = 3, road = 2, lift = 3, plate = 2 }
 Config.SameCustomerMinutes = 15 -- the same customer gives reputation once in this time
 
 Config.PanelPosition = 'right' -- the on-screen panel: 'right', 'left', 'top-left' or 'top'
@@ -105,4 +121,5 @@ Config.LogHire = true
 Config.LogDuty = true     -- one entry when a mechanic goes off duty: jobs and earnings
 Config.LogRepair = true   -- one entry for every player's car repaired
 Config.LogAi = true       -- one entry for every car repaired by the AI mechanic
+Config.LogPlates = true   -- one entry for every custom number plate
 Config.LogJobs = false    -- one entry for every breakdown and workshop car

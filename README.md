@@ -13,6 +13,8 @@ Driving to the workshop in Strawberry saves the call-out fee. Call from there an
 
 With no mechanic on duty, the **breakdown service** (an AI mechanic) comes instead: call in the same way, wait near your car, and it is repaired where it stands for the same price. This works for every car and motorcycle, also police cars and other job vehicles. Settings: `Config.Ai`.
 
+**Custom number plate**: bring your car to the workshop when a mechanic is on duty. They make a plate with the text you want. Your parts, your trunk and your keys stay as they are.
+
 ## For mechanics
 1. Go to the **workshop** in Strawberry and sign up at the door. This makes mechanic your working job; switch between jobs with `/jobs`.
 2. Choose **Go on duty**. A service vehicle appears outside.
@@ -20,13 +22,14 @@ With no mechanic on duty, the **breakdown service** (an AI mechanic) comes inste
 4. **Breakdowns** come by themselves while you drive your service vehicle.
 5. **Workshop cars**: go inside through the door and take a customer's car next to the lift. Repair it, drive it out and bring it to its owner. Arrive without damage for a bonus. Afterwards you can be taken back to the workshop.
 6. Work on a car at the marker with **E**. Press E again when the line is on the bright part of the bar; a miss costs two seconds.
-7. Go off duty at the door, or anywhere with `/mechduty`. `/mechcancel` drops the job you have.
+7. **Number plates**: with a player's car at the workshop and its owner next to it, look at the car and choose **Make a number plate** (or `/mechplate`). Type the text; the owner says yes or no. Fit the plate at the back of the car and you are both done: the owner pays $1,000 and you earn 40% of it.
+8. Go off duty at the door, or anywhere with `/mechduty`. `/mechcancel` drops the job you have.
 
 Every job gives Citizen reputation.
 
 ## Install
 1. Requires rsg-core 2.15.0 or newer (adds the job and the Discord channel) and rsg-ipl (loads the inside of the workshop; no MLO is needed). Add `ensure rsg-mechanic` to server.cfg after rsg-core.
-2. Used when they run: rsg-phone 1.11.0 (the Mechanic app), rsg-target, rsg-fuel, rsg-economy, rsg-reputation 1.2.15 (history text), rsg-inventory (the phone item) and rsg-anticheat.
+2. Used when they run: rsg-phone 1.11.0 (the Mechanic app), rsg-target, rsg-fuel, rsg-economy, rsg-reputation 1.2.15 (history text), rsg-inventory (the phone item), rsg-anticheat and rsg-dealership 1.15.0 (custom number plates).
 3. No database tables and no items.
 
 Settings: `shared/config.lua`; places, cars and people: `shared/locations.lua`. Language: `setr rsg_locale "en"` (en, de, el, es, fr, ja, nl, pl, pt-br, ro).
@@ -35,13 +38,16 @@ See DOCS.md for details.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `mechanic`. Set `set rsg_webhook_mechanic "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Logged: new mechanics (`Config.LogHire`), going off duty with jobs and earnings (`Config.LogDuty`), every player's car repaired (`Config.LogRepair`) or repaired by the AI mechanic (`Config.LogAi`) and, off by default, breakdowns and workshop cars (`Config.LogJobs`).
+Logged: new mechanics (`Config.LogHire`), going off duty with jobs and earnings (`Config.LogDuty`), every player's car repaired (`Config.LogRepair`) or repaired by the AI mechanic (`Config.LogAi`), custom number plates (`Config.LogPlates`) and, off by default, breakdowns and workshop cars (`Config.LogJobs`).
 
 ## 1.1.0: job centre
 With rsg-jobcentre running, signing up sends an application, and finished work counts for the weekly job report. Without it everything works as before. Requires rsg-core 2.16.0.
 
 ## 1.2.0: AI mechanic
 A call without a mechanic on duty is answered by an AI mechanic, who drives to the car and repairs it on the spot. Replace the whole resource; `shared/config.lua` has a new part `Config.Ai`.
+
+## 1.3.0: custom number plates
+Mechanics on duty can make a number plate with the text the owner of a car wants. `shared/config.lua` has a new part `Config.Plates` and `Config.LogPlates`. Update together with rsg-dealership 1.15.0, rsg-customs 1.3.2, rsg-inventory 2.21.1, rsg-anpr 1.0.3 and rsg-police 1.8.1. Not tested in game.
 
 ## Support
 - https://buymeacoffee.com/rexshack

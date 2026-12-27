@@ -14,6 +14,7 @@ local function isBike(veh) return GetVehicleClass(veh) == 8 end
 -- Where the mechanic stands for a step, and what they look at. Third value: the door that covers the engine.
 local function point(veh, step)
     local low, high = GetModelDimensions(GetEntityModel(veh))
+    if step == 'plate' then return GetOffsetFromEntityInWorldCoords(veh, 0.0, low.y - 0.45, 0.0), GetOffsetFromEntityInWorldCoords(veh, 0.0, low.y, 0.0) end
     if isBike(veh) then
         local y = step == 'wheel_lf' and high.y * 0.6 or step == 'wheel_lr' and low.y * 0.6 or 0.0
         return GetOffsetFromEntityInWorldCoords(veh, low.x - 0.5, y, 0.0), GetOffsetFromEntityInWorldCoords(veh, 0.0, y, 0.0)
@@ -217,10 +218,11 @@ local function workLoop(id)
         local t = M.state and M.state.task
         if not t or t.id ~= id then break end
         local wait, ped = 300, PlayerPedId()
+        local mine = t.kind == 'call' or t.kind == 'plate' -- a player's car: nothing to prepare
         local pos, veh = GetEntityCoords(ped), M.vehicle(t.net)
 
         if veh and not prepared and #(GetEntityCoords(veh) - pos) < 120.0 then
-            if t.kind == 'call' then prepared = true
+            if mine then prepared = true
             else
                 if not NetworkHasControlOfEntity(veh) then NetworkRequestControlOfEntity(veh) end
                 prepared = (t.kind == 'road' and prepareRoad or prepareLift)(veh, t)
@@ -266,14 +268,14 @@ local function workLoop(id)
             elseif target then M.goal('shop' .. id, W.door) end -- the car is in the workshop
             M.status = 'stage_goto'
             if veh and not M.busy and #(GetEntityCoords(veh) - pos) < 15.0 then
-                M.status = 'stage_work'
+                M.status = t.kind == 'plate' and 'stage_plate' or 'stage_work'
                 local step = t.steps[t.step] or 'bonnet'
-                if not IsPedInAnyVehicle(ped, false) and not IsEntityDead(ped) and (prepared or t.kind == 'call') then
+                if not IsPedInAnyVehicle(ped, false) and not IsEntityDead(ped) and (prepared or mine) then
                     wait = 0
                     local at = point(veh, step)
                     M.marker(2, at + vector3(0.0, 0.0, 0.5), 0.35)
                     if #(vector2(pos.x, pos.y) - vector2(at.x, at.y)) < Config.WorkDistance and math.abs(pos.z - at.z) < 2.0 then
-                        M.help(step == 'bonnet' and 'help_engine' or 'help_wheel')
+                        M.help(step == 'bonnet' and 'help_engine' or step == 'plate' and 'help_plate' or 'help_wheel')
                         if IsControlJustPressed(0, 38) then doStep(id, veh, step) end
                     end
                 end
