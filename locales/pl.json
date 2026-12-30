@@ -163,5 +163,10 @@
   "err_plate_text": "Użyj od 2 do 8 liter i cyfr.",
   "err_plate_same": "Samochód ma już tę rejestrację.",
   "err_plate_taken": "Inny samochód ma tę rejestrację.",
-  "err_plate_blocked": "Ten tekst nie jest dozwolony na tablicy."
+  "err_plate_blocked": "Ten tekst nie jest dozwolony na tablicy.",
+  "toolbox_fixed": "Twój pojazd jest naprawiony. Pozostałe użycia skrzynki z narzędziami: %s.",
+  "toolbox_last": "Twój pojazd jest naprawiony. Skrzynka z narzędziami się zużyła.",
+  "err_toolbox_car": "W pobliżu nie ma żadnego twojego pojazdu.",
+  "err_toolbox_driver": "Podczas naprawy nikt nie może siedzieć za kierownicą.",
+  "err_toolbox_none": "Nie masz już skrzynki z narzędziami."
 }

@@ -163,5 +163,10 @@
   "err_plate_text": "Utilise 2 à 8 lettres et chiffres.",
   "err_plate_same": "La voiture a déjà cette plaque.",
   "err_plate_taken": "Une autre voiture a cette plaque.",
-  "err_plate_blocked": "Ce texte n'est pas autorisé sur une plaque."
+  "err_plate_blocked": "Ce texte n'est pas autorisé sur une plaque.",
+  "toolbox_fixed": "Votre véhicule est réparé. Utilisations restantes de la boîte à outils : %s.",
+  "toolbox_last": "Votre véhicule est réparé. La boîte à outils est épuisée.",
+  "err_toolbox_car": "Aucun de vos véhicules n'est assez proche.",
+  "err_toolbox_driver": "Personne ne doit être au volant pendant la réparation.",
+  "err_toolbox_none": "Vous n'avez plus de boîte à outils."
 }

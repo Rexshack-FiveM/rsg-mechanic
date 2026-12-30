@@ -1135,3 +1135,6 @@ exports('GetMechanics', function()
     for src in pairs(duty) do if available(src) then out[#out + 1] = src end end
     return out
 end)
+
+-- For server/toolbox.lua.
+Server = { calls = calls, fail = fail, notify = notify, log = log, held = held, damageOf = damageOf, fixCar = fixCar, guarded = guarded }

@@ -163,5 +163,10 @@
   "err_plate_text": "Folosește între 2 și 8 litere și cifre.",
   "err_plate_same": "Mașina are deja acest număr.",
   "err_plate_taken": "Altă mașină are acest număr.",
-  "err_plate_blocked": "Acest text nu este permis pe un număr."
+  "err_plate_blocked": "Acest text nu este permis pe un număr.",
+  "toolbox_fixed": "Vehiculul tău este reparat. Utilizări rămase în trusa de scule: %s.",
+  "toolbox_last": "Vehiculul tău este reparat. Trusa de scule s-a terminat.",
+  "err_toolbox_car": "Niciun vehicul de-al tău nu este destul de aproape.",
+  "err_toolbox_driver": "Nimeni nu poate sta la volan în timpul reparației.",
+  "err_toolbox_none": "Nu mai ai trusa de scule."
 }

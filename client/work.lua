@@ -59,6 +59,8 @@ local function progress(done)
     rect(0.42 + 0.08 * done, 0.90, 0.16 * done, 0.008, 245, 158, 11, 255)
 end
 
+M.progress = progress -- for client/toolbox.lua
+
 -- One step of the work, from the E key to the server's answer.
 local function doStep(id, veh, step)
     M.busy = true

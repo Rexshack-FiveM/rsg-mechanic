@@ -163,5 +163,10 @@
   "err_plate_text": "Verwende 2 bis 8 Buchstaben und Ziffern.",
   "err_plate_same": "Das Auto hat dieses Kennzeichen bereits.",
   "err_plate_taken": "Ein anderes Auto hat dieses Kennzeichen.",
-  "err_plate_blocked": "Dieser Text ist auf einem Kennzeichen nicht erlaubt."
+  "err_plate_blocked": "Dieser Text ist auf einem Kennzeichen nicht erlaubt.",
+  "toolbox_fixed": "Dein Fahrzeug ist repariert. Verbleibende Nutzungen des Werkzeugkastens: %s.",
+  "toolbox_last": "Dein Fahrzeug ist repariert. Der Werkzeugkasten ist aufgebraucht.",
+  "err_toolbox_car": "Keines deiner Fahrzeuge ist nah genug.",
+  "err_toolbox_driver": "Während der Reparatur darf niemand am Steuer sitzen.",
+  "err_toolbox_none": "Du hast keinen Werkzeugkasten mehr."
 }

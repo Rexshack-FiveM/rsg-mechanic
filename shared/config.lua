@@ -81,6 +81,19 @@ Config.Plates = {
     Timeout = 300,            -- seconds to fit the plate
 }
 
+-- The toolbox: an item with which players repair their own car, without a mechanic. Needs rsg-inventory and rsg-dealership (it knows the owner).
+-- YouTool sells it: the price is in Config.Shops.tools of rsg-inventory.
+Config.Toolbox = {
+    Enabled = true,
+    Item = 'toolbox',
+    Uses = 10,                -- repairs before the toolbox is used up and gone
+    Seconds = 20,             -- how long one repair takes
+    Reach = 1.8,              -- metres between the player and the outside of the car
+    Distance = 8.0,           -- the same for the server, which measures to the middle of the car
+    -- Added to rsg-inventory when it is missing. Change it later in the admin menu, not here. Weight in grams.
+    Definition = { label = 'Toolbox', weight = 5000, stack = 1, description = 'Repairs your own vehicle completely. Good for ten repairs.' },
+}
+
 Config.PayTo = 'cash'         -- 'cash' or 'bank'
 
 -- Breakdowns on the road: between calls, while the mechanic drives the service vehicle.
@@ -122,4 +135,5 @@ Config.LogDuty = true     -- one entry when a mechanic goes off duty: jobs and e
 Config.LogRepair = true   -- one entry for every player's car repaired
 Config.LogAi = true       -- one entry for every car repaired by the AI mechanic
 Config.LogPlates = true   -- one entry for every custom number plate
+Config.LogToolbox = true -- one entry for every car repaired with a toolbox
 Config.LogJobs = false    -- one entry for every breakdown and workshop car

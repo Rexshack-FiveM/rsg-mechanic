@@ -163,5 +163,10 @@
   "err_plate_text": "Gebruik 2 tot 8 letters en cijfers.",
   "err_plate_same": "De auto heeft dit kenteken al.",
   "err_plate_taken": "Een andere auto heeft dit kenteken.",
-  "err_plate_blocked": "Deze tekst mag niet op een kenteken."
+  "err_plate_blocked": "Deze tekst mag niet op een kenteken.",
+  "toolbox_fixed": "Je voertuig is gerepareerd. Resterende keren in de gereedschapskist: %s.",
+  "toolbox_last": "Je voertuig is gerepareerd. De gereedschapskist is op.",
+  "err_toolbox_car": "Er staat geen voertuig van jou dichtbij genoeg.",
+  "err_toolbox_driver": "Tijdens de reparatie mag er niemand achter het stuur zitten.",
+  "err_toolbox_none": "Je hebt geen gereedschapskist meer."
 }

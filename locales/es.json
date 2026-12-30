@@ -163,5 +163,10 @@
   "err_plate_text": "Usa de 2 a 8 letras y números.",
   "err_plate_same": "El coche ya tiene esta matrícula.",
   "err_plate_taken": "Otro coche tiene esta matrícula.",
-  "err_plate_blocked": "Este texto no está permitido en una matrícula."
+  "err_plate_blocked": "Este texto no está permitido en una matrícula.",
+  "toolbox_fixed": "Tu vehículo está reparado. Usos restantes de la caja de herramientas: %s.",
+  "toolbox_last": "Tu vehículo está reparado. La caja de herramientas se ha agotado.",
+  "err_toolbox_car": "No hay ningún vehículo tuyo lo bastante cerca.",
+  "err_toolbox_driver": "Nadie puede estar al volante durante la reparación.",
+  "err_toolbox_none": "Ya no tienes una caja de herramientas."
 }

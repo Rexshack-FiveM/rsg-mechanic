@@ -163,5 +163,10 @@
   "err_plate_text": "Use 2 to 8 letters and digits.",
   "err_plate_same": "The car already has this plate.",
   "err_plate_taken": "Another car has this plate.",
-  "err_plate_blocked": "This text is not allowed on a plate."
+  "err_plate_blocked": "This text is not allowed on a plate.",
+  "toolbox_fixed": "Your vehicle is repaired. Uses left in the toolbox: %s.",
+  "toolbox_last": "Your vehicle is repaired. The toolbox is used up.",
+  "err_toolbox_car": "There is no vehicle of yours close enough.",
+  "err_toolbox_driver": "Nobody may sit at the wheel during the repair.",
+  "err_toolbox_none": "You no longer have a toolbox."
 }

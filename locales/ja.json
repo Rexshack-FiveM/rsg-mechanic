@@ -163,5 +163,10 @@
   "err_plate_text": "英字と数字を2～8文字で入力してください。",
   "err_plate_same": "この車はすでにこのナンバーです。",
   "err_plate_taken": "このナンバーは別の車が使っています。",
-  "err_plate_blocked": "この文字はナンバーに使えません。"
+  "err_plate_blocked": "この文字はナンバーに使えません。",
+  "toolbox_fixed": "車両を修理しました。工具箱の残り使用回数: %s。",
+  "toolbox_last": "車両を修理しました。工具箱を使い切りました。",
+  "err_toolbox_car": "近くに自分の車両がありません。",
+  "err_toolbox_driver": "修理中は誰も運転席に座れません。",
+  "err_toolbox_none": "工具箱をもう持っていません。"
 }

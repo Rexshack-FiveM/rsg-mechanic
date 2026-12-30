@@ -47,6 +47,14 @@ A mechanic on duty looks at a car that stands at the workshop (inside, or within
 The price is `Plates.Price` with rsg-economy's service multiplier and tax. The mechanic earns `Plates.Share` percent of it; the rest leaves the economy. For their own car a mechanic pays the price without that share and earns nothing. Ledger reasons: `service:plate`, `refund:plate` and `job:mechanic`.
 The new plate is for good. Everything saved by plate goes along: the parts and paint of rsg-customs, the trunk and glovebox, and the police watch list. The police can still find the car by its old plate for 30 days.
 
+## The toolbox
+An item with which players repair a vehicle they own, without a mechanic (`server/toolbox.lua`, `client/toolbox.lua`). Used from the inventory next to the vehicle.
+- It takes the nearest vehicle of the player within reach, a damaged one first. Only vehicles from rsg-dealership have an owner, also those on hire purchase; job vehicles and traffic cannot be repaired with it.
+- The work takes `Toolbox.Seconds`. In front of the engine the bonnet opens, anywhere else the player kneels next to the vehicle. X, walking away or falling stops it, and no use is lost.
+- The vehicle is repaired completely, as by a mechanic. It must be damaged, stand still, have nobody at the wheel and not be burnt out. While a mechanic is called for it, the toolbox does not work.
+- `Toolbox.Uses` repairs per toolbox. What is left is kept in the item's durability (10% per use); one without durability is new. The last use removes it.
+- The item is added to rsg-inventory at the start when it is missing (`Toolbox.Definition`: 5,000 g, stack 1). By hand: `rsg-inventory/sql/add-toolbox.sql`. The price ($2,500) is in `Config.Shops.tools` of rsg-inventory, ledger reason `shop:tools`. That is $250 a repair; a mechanic costs $50 to $1,500 plus the call-out.
+
 ## The workshop
 The inside is the game's auto shop at -1350, 160, -100, shared by everybody (no routing bucket). Mechanics on duty and customers with a call can go in, on foot at the door or by car at the garage. Cuffed or jailed players cannot go in. Everybody can always leave. Vehicles longer than `Workshop.maxLength` do not fit.
 rsg-ipl switches on three versions of the car lift at once. This resource keeps `entity_set_car_lift_default`.
@@ -67,10 +75,11 @@ Needs rsg-reputation. `Config.Reputation`: 3 points per player's car, 2 per brea
 | `Price`, `PayFrom`, `PayTo` | See above |
 | `Ai` | The AI mechanic, see above |
 | `Plates` | Custom number plates, see above. `Grade` is the lowest rank that may make them |
+| `Toolbox` | The toolbox, see above |
 | `StepSeconds`, `SkillChecks`, `MissSeconds`, `MaxSteps`, `WorkDistance` | The work on a car |
 | `Road`, `Lift`, `CancelCooldown`, `MaxSpeed` | Breakdowns and workshop cars |
 | `Reputation`, `SameCustomerMinutes`, `PanelPosition` | Reputation and the panel |
-| `LogHire`, `LogDuty`, `LogRepair`, `LogAi`, `LogPlates`, `LogJobs` | Discord log switches |
+| `LogHire`, `LogDuty`, `LogRepair`, `LogAi`, `LogPlates`, `LogToolbox`, `LogJobs` | Discord log switches |
 
 `shared/locations.lua`: the workshop, breakdown spots, owner addresses, cars and people.
 
@@ -88,6 +97,7 @@ None. Nothing to import; number plates are saved by rsg-dealership. Duty and cal
 Job, duty, position, routing bucket, the car's speed and the time spent are checked on the server for every step. A customer only pays for a price they saw. A job is closed before it is paid, so it cannot be paid twice. Skill checks are for the player only: a miss makes the step longer, and nothing the client says about them changes the pay. Trips faster than `MaxSpeed` are refused and reported to rsg-anticheat (`mechanic_breakdown`, `mechanic_delivery`). Teleports ask rsg-anticheat for grace first.
 The AI mechanic is moved by the customer's game. The server checks that its ped stands next to a parked car, times the work, and takes the money before the repair.
 A number plate needs the yes of the registered owner, given for that text and price. The server checks the text, the owner, both distances and the time of the work, and pays the money back when the plate could not be saved.
+For the toolbox the server asks rsg-dealership who owns the vehicle, times the work, checks everything again at the end and takes the use before the repair.
 Damage is what the game of the car's owner reports, as everywhere in the game.
 
 ## Notes
@@ -96,7 +106,7 @@ Damage is what the game of the car's owner reports, as everywhere in the game.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `mechanic`. Set `set rsg_webhook_mechanic "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Events: `hire`, `duty`, `repair`, `ai`, `plate`, `job` (`Config.LogHire`, `LogDuty`, `LogRepair`, `LogAi`, `LogPlates`, `LogJobs`). Use `/webhooktest mechanic` to check it.
+Events: `hire`, `duty`, `repair`, `ai`, `plate`, `toolbox`, `job` (`Config.LogHire`, `LogDuty`, `LogRepair`, `LogAi`, `LogPlates`, `LogToolbox`, `LogJobs`). Use `/webhooktest mechanic` to check it.
 
 ## 1.1.0: job centre
 With rsg-jobcentre running, signing up sends an application, and finished work counts for the weekly job report. Without it everything works as before. Requires rsg-core 2.16.0.
@@ -112,6 +122,9 @@ A cuffed or jailed player cannot go into the workshop or take the ride back to i
 
 ## 1.3.2: object gizmo
 The accept key does nothing while the player places a prop with rsg-gizmo, which uses the same key.
+
+## 1.4.0: toolbox
+Players repair their own vehicle with the item `toolbox`, 10 times. `shared/config.lua` has a new part `Config.Toolbox` and `Config.LogToolbox`. Update together with rsg-inventory 2.28.0. Not tested in game.
 
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

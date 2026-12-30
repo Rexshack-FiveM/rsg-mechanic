@@ -163,5 +163,10 @@
   "err_plate_text": "Use de 2 a 8 letras e números.",
   "err_plate_same": "O carro já tem esta placa.",
   "err_plate_taken": "Outro carro tem esta placa.",
-  "err_plate_blocked": "Este texto não é permitido em uma placa."
+  "err_plate_blocked": "Este texto não é permitido em uma placa.",
+  "toolbox_fixed": "Seu veículo foi consertado. Usos restantes da caixa de ferramentas: %s.",
+  "toolbox_last": "Seu veículo foi consertado. A caixa de ferramentas acabou.",
+  "err_toolbox_car": "Não há nenhum veículo seu perto o suficiente.",
+  "err_toolbox_driver": "Ninguém pode estar ao volante durante o conserto.",
+  "err_toolbox_none": "Você não tem mais uma caixa de ferramentas."
 }
