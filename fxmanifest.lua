@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-mechanic'
 author 'RexShack'
-version '1.3.1'
+version '1.3.2'
 repository 'https://github.com/Rexshack-FiveM/rsg-mechanic'
 description 'RSG mechanic job for FiveM for GTA V Enhanced: players call a mechanic by phone, an AI mechanic comes when none is on duty, there are roadside breakdowns and workshop repairs in between, and mechanics make custom number plates'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua', 'shared/locations.lua' }

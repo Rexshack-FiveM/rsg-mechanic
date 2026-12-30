@@ -302,7 +302,7 @@ if Config.Command then
     RegisterCommand(Config.Command, function() if M.state then endDuty() else startDuty() end end, false)
 end
 RegisterCommand(Config.AcceptCommand, function()
-    if not M.state or IsNuiFocused() or IsEntityDead(PlayerPedId()) or (M.state.task and M.state.task.kind ~= 'road') then return end
+    if not M.state or IsNuiFocused() or IsEntityDead(PlayerPedId()) or (M.state.task and M.state.task.kind ~= 'road') or LocalPlayer.state.gizmoActive then return end
     local c = openCall()
     if c then M.request('accept', c.id) end
 end, false)

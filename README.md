@@ -52,6 +52,9 @@ Mechanics on duty can make a number plate with the text the owner of a car wants
 ## 1.3.1: cuffed players
 A cuffed or jailed player cannot go into the workshop or take the ride back to it, which took them away from the police. The server checks this with rsg-police.
 
+## 1.3.2: object gizmo
+The accept key does nothing while the player places a prop with rsg-gizmo, which uses the same key.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
