@@ -63,3 +63,6 @@ Players repair their own vehicle with the item `toolbox`, 10 times. `shared/conf
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
+
+## License
+Copyright (C) 2026 RexShack. Released under the [GNU General Public License v3.0](LICENSE) (GPLv3).
